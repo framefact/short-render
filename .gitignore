@@ -1,0 +1,7 @@
+.venv/
+build/
+__pycache__/
+*.pyc
+assets/fonts/*.ttf
+.gh-config.json
+configs/.gh-config.json

@@ -1,0 +1,154 @@
+{
+  "slug": "st19",
+  "size": [
+    2160,
+    3840
+  ],
+  "fps": 24,
+  "voice_mode": "files",
+  "voice_dir": "../assets/voice/st19",
+  "gap": 0.14,
+  "tail": 0.4,
+  "lufs": -15,
+  "theme": {
+    "bg_top": "#E0D0B0",
+    "bg_bottom": "#E0D8C8",
+    "accent": "#FBCA43",
+    "accent2": "#8B6A4B",
+    "text": "#2E1C09",
+    "muted": "#6B4A32"
+  },
+  "captions": {
+    "enabled": false,
+    "font": "Noto Sans Arabic",
+    "size": 54,
+    "max_words": 3,
+    "max_chars": 15,
+    "margin_v": 170,
+    "outline": 6
+  },
+  "sound": {
+    "enabled": true,
+    "whoosh_gain": 0.06,
+    "hit_gain": 0.07,
+    "ting_gain": 0.03
+  },
+  "timing": {
+    "source": "asr",
+    "model": "small"
+  },
+  "render": {
+    "transition": 0.3,
+    "zoom": 0,
+    "crf": 20,
+    "preset": "veryfast",
+    "scene_engine": "vector",
+    "fill": 1.2
+  },
+  "cover": {
+    "enabled": true,
+    "headline": "الأسانسير مش بيقع",
+    "kicker": "لو السلك اتقطع",
+    "art": "surface",
+    "variants": [
+      "deep"
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "vector",
+      "diagram": "wrong",
+      "cards": [
+        {
+          "text": "واحد قطع سلك أسانسير بفأس",
+          "highlight": "أسانسير"
+        },
+        {
+          "text": "قدام الناس، والأسانسير ما وقعش.",
+          "highlight": "والأسانسير"
+        }
+      ],
+      "text": "واحد قطع سلك أسانسير بفأس قدام الناس، والأسانسير ما وقعش.",
+      "motion": {
+        "push": 0.1
+      },
+      "voice_file": "st19_seg_01.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "A man cut an elevator cable with an axe in front of a crowd, and it did not fall.",
+      "fill": 1.0,
+      "crop_bias": 0.0
+    },
+    {
+      "kind": "vector",
+      "diagram": "depth",
+      "cards": [
+        {
+          "text": "السبب فرامل بتقفل على القضبان",
+          "highlight": "القضبان"
+        },
+        {
+          "text": "أوتوماتيك أول ما السرعة تزيد.",
+          "highlight": "أوتوماتيك"
+        }
+      ],
+      "text": "السبب فرامل بتقفل على القضبان أوتوماتيك أول ما السرعة تزيد.",
+      "motion": {
+        "push": 0.07
+      },
+      "voice_file": "st19_seg_02.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "A brake clamps onto the rails automatically the moment the speed runs away.",
+      "fill": 1.15
+    },
+    {
+      "kind": "vector",
+      "diagram": "timeline",
+      "cards": [
+        {
+          "text": "الفكرة دي عمرها أكتر من",
+          "highlight": "الفكرة"
+        },
+        {
+          "text": "170 سنة، ولسه أساس كل أسانسير بنركبه.",
+          "highlight": "أسانسير"
+        }
+      ],
+      "text": "الفكرة دي عمرها أكتر من 170 سنة، ولسه أساس كل أسانسير بنركبه.",
+      "motion": {
+        "push": 0.1
+      },
+      "voice_file": "st19_seg_03.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "The idea is over 170 years old and still the basis of every elevator we ride.",
+      "fill": 1.0,
+      "crop_bias": 0.45
+    },
+    {
+      "kind": "vector",
+      "diagram": "cta",
+      "cards": [
+        {
+          "text": "تفتكر الفرامل دي بتقفل إزاي",
+          "highlight": "الفرامل"
+        },
+        {
+          "text": "من غير كهربا؟",
+          "highlight": "كهربا"
+        }
+      ],
+      "text": "تفتكر الفرامل دي بتقفل إزاي من غير كهربا؟",
+      "motion": {
+        "push": 0.07
+      },
+      "voice_file": "st19_seg_04.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "How do you think that brake sets without electricity?",
+      "fill": 1.15,
+      "crop_bias": 0.0
+    }
+  ]
+}

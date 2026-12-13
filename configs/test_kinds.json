@@ -1,0 +1,14 @@
+{
+  "slug": "kinds",
+  "fps": 24,
+  "voice": "ar-EG-SalmaNeural",
+  "rate": "+4%",
+  "captions": {"font": "Noto Sans Arabic"},
+  "sound": {"enabled": false},
+  "scenes": [
+    {"kind": "list", "kicker": "اللي بيوصل", "headline": "تلات حاجات", "items": ["الأزرق بيتوه", "الأحمر بيفضل", "والبخار بيقوّيه"],
+     "text": "الأزرق بيتوه، والأحمر بيفضل، والبخار بيقويه."},
+    {"kind": "image", "asset": "../assets/img/test_sunset.jpg", "kicker": "الشمس", "headline": "الشمس بتبعت ضوء أبيض", "latin": "White light",
+     "text": "الشمس بتبعت ضوء أبيض جواه كل الألوان."}
+  ]
+}

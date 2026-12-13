@@ -1,0 +1,75 @@
+{
+ "slug": "tides_test",
+ "size": [
+  720,
+  1280
+ ],
+ "fps": 24,
+ "voice_mode": "files",
+ "voice_dir": "../assets/voice",
+ "gap": 0.18,
+ "tail": 0.5,
+ "lufs": -15,
+ "theme": {
+  "bg_top": "#04101f",
+  "bg_bottom": "#0d2a44",
+  "accent": "#ffc861",
+  "accent2": "#5ec8ff",
+  "text": "#f8fbff",
+  "muted": "#a9bdd4"
+ },
+ "captions": {
+  "font": "Noto Sans Arabic",
+  "size": 58,
+  "max_words": 3,
+  "max_chars": 15,
+  "margin_v": 170,
+  "outline": 7
+ },
+ "sound": {
+  "enabled": true,
+  "whoosh_gain": 0.09,
+  "hit_gain": 0.11,
+  "ting_gain": 0.045
+ },
+ "timing": {
+  "source": "asr",
+  "model": "small"
+ },
+ "render": {
+  "transition": 0.36,
+  "zoom": 0.02,
+  "crf": 20,
+  "preset": "veryfast"
+ },
+ "scenes": [
+  {
+   "kind": "photo",
+   "bg": "../assets/img/moon.jpg",
+   "overlay": "rays",
+   "motion": {
+    "push": 0.1,
+    "pany": -0.03
+   },
+   "voice_file": "tide_seg_02.wav",
+   "kicker": "القمر",
+   "headline": "القمر بيشد المية",
+   "latin": "The Moon pulls the water",
+   "text": "اللي بيعمل كده هو القمر. جاذبيته بتشد مية البحر ناحيته."
+  },
+  {
+   "kind": "photo",
+   "bg": "../assets/img/sea.jpg",
+   "overlay": "arrows",
+   "motion": {
+    "push": 0.09,
+    "pany": 0.02
+   },
+   "voice_file": "tide_seg_03.wav",
+   "kicker": "ناحيتين",
+   "headline": "انتفاخة قدامه\nونقص في الناحية التانية",
+   "latin": "A bulge and a dip",
+   "text": "المية اللي قدام القمر بتطلع فوق، واللي في الناحية التانية بتقل."
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+{
+  "slug": "drowning",
+  "size": [
+    2160,
+    3840
+  ],
+  "fps": 24,
+  "voice_mode": "files",
+  "voice_dir": "../assets/voice/drowning",
+  "gap": 0.14,
+  "tail": 0.4,
+  "lufs": -15,
+  "theme": {
+    "bg_top": "#E0D0B0",
+    "bg_bottom": "#E0D8C8",
+    "accent": "#FBCA43",
+    "accent2": "#8B6A4B",
+    "text": "#2E1C09",
+    "muted": "#6B4A32"
+  },
+  "captions": {
+    "enabled": false,
+    "font": "Noto Sans Arabic",
+    "size": 54,
+    "max_words": 3,
+    "max_chars": 15,
+    "margin_v": 170,
+    "outline": 6
+  },
+  "sound": {
+    "enabled": true,
+    "whoosh_gain": 0.06,
+    "hit_gain": 0.07,
+    "ting_gain": 0.03
+  },
+  "timing": {
+    "source": "asr",
+    "model": "small"
+  },
+  "render": {
+    "transition": 0,
+    "zoom": 0,
+    "crf": 20,
+    "preset": "veryfast"
+  },
+  "cover": {
+    "enabled": true,
+    "headline": "تحت المية",
+    "kicker": "جسمك بيعمل إيه؟",
+    "art": "surface",
+    "variants": [
+      "deep"
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "vector",
+      "diagram": "dip",
+      "cards": [
+        {
+          "text": "تخيل نفسك بتحاول تاخد نفس",
+          "highlight": "بتحاول"
+        },
+        {
+          "text": "وفجأة تلاقي مية.",
+          "highlight": "وفجأة"
+        }
+      ],
+      "text": "تخيل نفسك بتحاول تاخد نفس، وفجأة تلاقي مية.",
+      "motion": {
+        "push": 0.06
+      },
+      "voice_file": "dr_seg_01.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "You try to take a breath, and find water."
+    },
+    {
+      "kind": "vector",
+      "diagram": "timeline",
+      "cards": [
+        {
+          "text": "بعض الناس صدرها بينقبض جدا",
+          "highlight": "بينقبض"
+        },
+        {
+          "text": "في أول ثواني.",
+          "highlight": "ثواني"
+        }
+      ],
+      "text": "بعض الناس صدرها بينقبض جدا في أول ثواني.",
+      "motion": {
+        "push": 0.075
+      },
+      "voice_file": "dr_seg_02.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "For some people the chest locks up in the first seconds."
+    },
+    {
+      "kind": "vector",
+      "diagram": "waterline",
+      "cards": [
+        {
+          "text": "الحلق ممكن يقفل تلقائي",
+          "highlight": "تلقائي"
+        },
+        {
+          "text": "عشان يحاول يمنع دخول المية.",
+          "highlight": "المية"
+        }
+      ],
+      "text": "الحلق ممكن يقفل تلقائي، عشان يحاول يمنع دخول المية.",
+      "motion": {
+        "push": 0.05
+      },
+      "voice_file": "dr_seg_03.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "The throat can close on its own."
+    },
+    {
+      "kind": "vector",
+      "diagram": "sink",
+      "cards": [
+        {
+          "text": "الأكسجين بيقل في الدم",
+          "highlight": "الأكسجين"
+        },
+        {
+          "text": "فممكن تحس بدوخة شديدة.",
+          "highlight": "شديدة"
+        }
+      ],
+      "text": "الأكسجين بيقل في الدم، فممكن تحس بدوخة شديدة.",
+      "motion": {
+        "push": 0.08
+      },
+      "voice_file": "dr_seg_04.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "Oxygen in the blood starts to drop."
+    },
+    {
+      "kind": "vector",
+      "diagram": "surface",
+      "cards": [
+        {
+          "text": "الوعي ممكن يبدأ يقل تدريجي",
+          "highlight": "تدريجي"
+        },
+        {
+          "text": "مع انقطاع النفس تماما.",
+          "highlight": "انقطاع"
+        }
+      ],
+      "text": "الوعي ممكن يبدأ يقل تدريجي مع انقطاع النفس تماما.",
+      "motion": {
+        "push": 0.065
+      },
+      "voice_file": "dr_seg_05.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "Consciousness can start to fade."
+    },
+    {
+      "kind": "vector",
+      "diagram": "dark",
+      "cards": [
+        {
+          "text": "والجسم بيحاول يحمي المخ",
+          "highlight": "والجسم"
+        },
+        {
+          "text": "قبل أي عضو تاني.",
+          "highlight": "تاني"
+        }
+      ],
+      "text": "والجسم بيحاول يحمي المخ قبل أي عضو تاني.",
+      "motion": {
+        "push": 0.07
+      },
+      "voice_file": "dr_seg_06.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "The body protects the brain first."
+    },
+    {
+      "kind": "vector",
+      "diagram": "cta",
+      "cards": [
+        {
+          "text": "تفتكر جسم الإنسان ممكن يتحمل",
+          "highlight": "الإنسان"
+        },
+        {
+          "text": "قد إيه من غير هوا؟",
+          "highlight": "هوا"
+        }
+      ],
+      "text": "تفتكر جسم الإنسان ممكن يتحمل قد إيه من غير هوا؟",
+      "motion": {
+        "push": 0.055
+      },
+      "voice_file": "dr_seg_07.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "So how long can a body go without air?"
+    }
+  ]
+}

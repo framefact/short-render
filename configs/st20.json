@@ -1,0 +1,155 @@
+{
+  "slug": "st20",
+  "size": [
+    2160,
+    3840
+  ],
+  "fps": 24,
+  "voice_mode": "files",
+  "voice_dir": "../assets/voice/st20",
+  "gap": 0.14,
+  "tail": 0.4,
+  "lufs": -15,
+  "theme": {
+    "bg_top": "#E0D0B0",
+    "bg_bottom": "#E0D8C8",
+    "accent": "#FBCA43",
+    "accent2": "#8B6A4B",
+    "text": "#2E1C09",
+    "muted": "#6B4A32"
+  },
+  "captions": {
+    "enabled": false,
+    "font": "Noto Sans Arabic",
+    "size": 54,
+    "max_words": 3,
+    "max_chars": 15,
+    "margin_v": 170,
+    "outline": 6
+  },
+  "sound": {
+    "enabled": true,
+    "whoosh_gain": 0.06,
+    "hit_gain": 0.07,
+    "ting_gain": 0.03
+  },
+  "timing": {
+    "source": "asr",
+    "model": "small"
+  },
+  "render": {
+    "transition": 0.3,
+    "zoom": 0,
+    "crf": 20,
+    "preset": "veryfast",
+    "scene_engine": "vector",
+    "fill": 1.2
+  },
+  "cover": {
+    "enabled": true,
+    "headline": "صوابعك في الميّة",
+    "kicker": "إيه اللي بيحصل",
+    "art": "surface",
+    "variants": [
+      "deep"
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "vector",
+      "diagram": "wrong",
+      "cards": [
+        {
+          "text": "صوابعك لما تغمض في الميّة،",
+          "highlight": "الميّة"
+        },
+        {
+          "text": "دي مش ميّة شربتها.",
+          "highlight": "شربتها"
+        }
+      ],
+      "text": "صوابعك لما تغمض في الميّة، دي مش ميّة شربتها.",
+      "motion": {
+        "push": 0.1
+      },
+      "voice_file": "st20_seg_01.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "When your fingers wrinkle in water, it is not because they absorbed it.",
+      "fill": 1.0,
+      "crop_bias": 0.0
+    },
+    {
+      "kind": "vector",
+      "diagram": "pulse",
+      "cards": [
+        {
+          "text": "دي أوامر من الأعصاب، والأوعية",
+          "highlight": "الأعصاب"
+        },
+        {
+          "text": "بتضيق والجلد بيكرمش.",
+          "highlight": "بيكرمش"
+        }
+      ],
+      "text": "دي أوامر من الأعصاب، والأوعية بتضيق والجلد بيكرمش.",
+      "motion": {
+        "push": 0.07
+      },
+      "voice_file": "st20_seg_02.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "It is a nerve response: the vessels narrow and the skin puckers.",
+      "fill": 1.3,
+      "crop_bias": 0.0
+    },
+    {
+      "kind": "vector",
+      "diagram": "timeline",
+      "cards": [
+        {
+          "text": "والفايدة إنك تشد الحاجات المبلولة",
+          "highlight": "والفايدة"
+        },
+        {
+          "text": "أحسن، وده اتقاس في تجربة سنة 2013.",
+          "highlight": "أحسن"
+        }
+      ],
+      "text": "والفايدة إنك تشد الحاجات المبلولة أحسن، وده اتقاس في تجربة سنة 2013.",
+      "motion": {
+        "push": 0.1
+      },
+      "voice_file": "st20_seg_03.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "The benefit is a better grip on wet things, measured in a 2013 test.",
+      "fill": 1.0,
+      "crop_bias": 0.45
+    },
+    {
+      "kind": "vector",
+      "diagram": "cta",
+      "cards": [
+        {
+          "text": "جرّب تفتح برطمان وإيدك مبلولة،",
+          "highlight": "مبلولة"
+        },
+        {
+          "text": "وقولي إيه اللي حصل.",
+          "highlight": "وقولي"
+        }
+      ],
+      "text": "جرّب تفتح برطمان وإيدك مبلولة، وقولي إيه اللي حصل.",
+      "motion": {
+        "push": 0.07
+      },
+      "voice_file": "st20_seg_04.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "Try opening a jar with wet hands and tell me what happens.",
+      "fill": 1.15,
+      "crop_bias": 0.0
+    }
+  ]
+}

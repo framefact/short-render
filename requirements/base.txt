@@ -1,0 +1,7 @@
+# the pipeline itself: render, captions, TTS, loudness
+numpy<2
+pillow>=10.0
+edge-tts>=7.0
+ffmpeg-normalize>=1.28
+# the painted scene layer draws its figures and water with skia
+skia-python>=87

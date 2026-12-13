@@ -1,0 +1,144 @@
+name: probe runner tools
+
+# Asks one question per tool: does it work on a GitHub runner (4 cores, 7 GB)
+# when it did not work on the small box? Every step is allowed to fail and
+# prints a single OK/FAIL line that ends up in the job summary.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: whisperx with a real model
+        continue-on-error: true
+        run: |
+          set -xo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android 2>/dev/null || true
+          df -h / | tail -1
+          pip install -q --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q --no-cache-dir whisperx
+          pip install -q --no-cache-dir edge-tts
+          df -h / | tail -1
+          edge-tts --voice ar-EG-SalmaNeural --text "بص للسماء وقت الغروب. ليه بتبقى حمرا؟" --write-media /tmp/a.mp3
+          python - <<'PY'
+          import whisperx, traceback
+          try:
+              audio = whisperx.load_audio("/tmp/a.mp3")
+              m = whisperx.load_model("small", "cpu", compute_type="int8", language="ar")
+              r = m.transcribe(audio, batch_size=4, language="ar")
+              am, meta = whisperx.load_align_model(language_code="ar", device="cpu")
+              out = whisperx.align(r["segments"], am, meta, audio, "cpu")
+              n = sum(len(s.get("words") or []) for s in out["segments"])
+              print(f"RESULT whisperx: OK words={n}")
+          except Exception:
+              traceback.print_exc()
+              print("RESULT whisperx: FAIL")
+          PY
+
+      - name: pyannote without a token
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "pyannote.audio" 2>&1 | tail -5
+          python - <<'PY'
+          try:
+              from pyannote.audio import Pipeline
+              Pipeline.from_pretrained("pyannote/speaker-diarization-3.1")
+              print("RESULT pyannote: OK (no token needed)")
+          except Exception as exc:
+              print(f"RESULT pyannote: FAIL {type(exc).__name__}: {str(exc)[:180]}")
+          PY
+
+      - name: pyannote with HF_TOKEN
+        continue-on-error: true
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -o pipefail
+          if [ -z "$HF_TOKEN" ]; then echo "RESULT pyannote token: FAIL no HF_TOKEN secret"; exit 0; fi
+          echo "RESULT pyannote token: secret present (len ${#HF_TOKEN})"
+          pip install -q --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q --no-cache-dir "pyannote.audio" 2>&1 | tail -3
+          python - <<'PY'
+          import os, traceback
+          from pyannote.audio import Pipeline
+          # pyannote 4 dropped use_auth_token (huggingface_hub renamed it to
+          # token), and it reads HF_TOKEN from the environment anyway, so try
+          # the plain call first and only pass token= if that is what it wants.
+          model = "pyannote/speaker-diarization-3.1"
+          try:
+              p = Pipeline.from_pretrained(model)
+              print("RESULT pyannote token: OK pipeline loaded (env token)")
+          except TypeError:
+              p = Pipeline.from_pretrained(model, token=os.environ["HF_TOKEN"])
+              print("RESULT pyannote token: OK pipeline loaded (token=)")
+          except Exception as exc:
+              traceback.print_exc()
+              print(f"RESULT pyannote token: FAIL {type(exc).__name__}: {str(exc)[:200]}")
+              raise SystemExit(0)
+          print("RESULT pyannote token: pipeline =", type(p).__name__)
+          PY
+
+      - name: RIFE weights
+        continue-on-error: true
+        run: |
+          git clone --depth 1 https://github.com/hzwer/Practical-RIFE /tmp/rife 2>&1 | tail -2
+          ls /tmp/rife | head -5
+          python - <<'PY'
+          import urllib.request, re
+          # RIFE keeps its weights on Google Drive, not in the repo and not on PyPI
+          url = "https://example.com/replace-with-your-own-asset"
+          try:
+              urllib.request.urlretrieve(url, "/tmp/rife/flownet.pkl")
+              size = __import__("os").path.getsize("/tmp/rife/flownet.pkl")
+              print(f"RESULT rife weights: OK {size} bytes")
+          except Exception as exc:
+              print(f"RESULT rife weights: FAIL {type(exc).__name__}: {str(exc)[:160]}")
+          PY
+          python -c "import torch" 2>/dev/null && echo "RESULT rife torch: OK" || echo "RESULT rife torch: FAIL"
+
+      - name: motion canvas install and build
+        continue-on-error: true
+        run: |
+          node --version && npm --version
+          mkdir -p /tmp/mc/src/scenes && cd /tmp/mc
+          npm init -y >/dev/null 2>&1
+          npm install --no-audit --no-fund @motion-canvas/core@3 @motion-canvas/2d@3 @motion-canvas/ui@3 @motion-canvas/vite-plugin@3 vite@5 typescript 2>&1 | tail -3
+          cat > src/scenes/example.tsx <<'TSX'
+          import {makeScene2D, Txt} from '@motion-canvas/2d';
+          import {createRef, waitFor} from '@motion-canvas/core';
+          export default makeScene2D(function* (view) {
+            const t = createRef<Txt>();
+            view.add(<Txt ref={t} text="مرحبا" fontSize={120} fill="#ffd166" />);
+            yield* waitFor(1);
+          });
+          TSX
+          cat > src/project.ts <<'TS'
+          import {makeProject} from '@motion-canvas/core';
+          import example from './scenes/example?scene';
+          export default makeProject({scenes: [example]});
+          TS
+          cat > vite.config.ts <<'TS'
+          import {defineConfig} from 'vite';
+          import motionCanvas from '@motion-canvas/vite-plugin';
+          export default defineConfig({plugins: [motionCanvas()]});
+          TS
+          cat > index.html <<'HTML'
+          <!doctype html><html><body><script type="module" src="./src/project.ts"></script></body></html>
+          HTML
+          npx vite build 2>&1 | tail -20
+          if [ -d dist ]; then echo "RESULT motion-canvas build: OK"; else echo "RESULT motion-canvas build: FAIL"; fi
+          echo "note: a rendered video needs the browser player; this only proves install + build"
+
+      - name: summary
+        if: always()
+        run: echo "see the per-step logs for RESULT lines" >> "$GITHUB_STEP_SUMMARY"

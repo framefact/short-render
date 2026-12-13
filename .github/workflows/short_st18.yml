@@ -1,0 +1,115 @@
+name: render st18 1080
+
+on:
+  workflow_dispatch:
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [{"beat": "b1", "script": "beat_scene.py", "object": "phone", "args": "--haze 1", "frames": 184, "start": 1, "end": 46, "idx": "0_0"}, {"beat": "b1", "script": "beat_scene.py", "object": "phone", "args": "--haze 1", "frames": 184, "start": 47, "end": 92, "idx": "0_1"}, {"beat": "b1", "script": "beat_scene.py", "object": "phone", "args": "--haze 1", "frames": 184, "start": 93, "end": 138, "idx": "0_2"}, {"beat": "b1", "script": "beat_scene.py", "object": "phone", "args": "--haze 1", "frames": 184, "start": 139, "end": 184, "idx": "0_3"}, {"beat": "b2", "script": "beat_scene.py", "object": "charger", "args": "--haze 0", "frames": 126, "start": 1, "end": 32, "idx": "1_0"}, {"beat": "b2", "script": "beat_scene.py", "object": "charger", "args": "--haze 0", "frames": 126, "start": 33, "end": 64, "idx": "1_1"}, {"beat": "b2", "script": "beat_scene.py", "object": "charger", "args": "--haze 0", "frames": 126, "start": 65, "end": 96, "idx": "1_2"}, {"beat": "b2", "script": "beat_scene.py", "object": "charger", "args": "--haze 0", "frames": 126, "start": 97, "end": 126, "idx": "1_3"}, {"beat": "b3", "script": "beat_scene.py", "object": "coins", "args": "--haze 0", "frames": 133, "start": 1, "end": 34, "idx": "2_0"}, {"beat": "b3", "script": "beat_scene.py", "object": "coins", "args": "--haze 0", "frames": 133, "start": 35, "end": 68, "idx": "2_1"}, {"beat": "b3", "script": "beat_scene.py", "object": "coins", "args": "--haze 0", "frames": 133, "start": 69, "end": 102, "idx": "2_2"}, {"beat": "b3", "script": "beat_scene.py", "object": "coins", "args": "--haze 0", "frames": 133, "start": 103, "end": 133, "idx": "2_3"}, {"beat": "b4", "script": "beat_scene.py", "object": "coins", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 104, "start": 1, "end": 26, "idx": "3_0"}, {"beat": "b4", "script": "beat_scene.py", "object": "coins", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 104, "start": 27, "end": 52, "idx": "3_1"}, {"beat": "b4", "script": "beat_scene.py", "object": "coins", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 104, "start": 53, "end": 78, "idx": "3_2"}, {"beat": "b4", "script": "beat_scene.py", "object": "coins", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 104, "start": 79, "end": 104, "idx": "3_3"}, {"beat": "b5", "script": "beat_scene.py", "object": "screen", "args": "--haze 0", "frames": 111, "start": 1, "end": 28, "idx": "4_0"}, {"beat": "b5", "script": "beat_scene.py", "object": "screen", "args": "--haze 0", "frames": 111, "start": 29, "end": 56, "idx": "4_1"}, {"beat": "b5", "script": "beat_scene.py", "object": "screen", "args": "--haze 0", "frames": 111, "start": 57, "end": 84, "idx": "4_2"}, {"beat": "b5", "script": "beat_scene.py", "object": "screen", "args": "--haze 0", "frames": 111, "start": 85, "end": 111, "idx": "4_3"}, {"beat": "b6", "script": "beat_scene.py", "object": "phone", "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "frames": 134, "start": 1, "end": 34, "idx": "5_0"}, {"beat": "b6", "script": "beat_scene.py", "object": "phone", "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "frames": 134, "start": 35, "end": 68, "idx": "5_1"}, {"beat": "b6", "script": "beat_scene.py", "object": "phone", "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "frames": 134, "start": 69, "end": 102, "idx": "5_2"}, {"beat": "b6", "script": "beat_scene.py", "object": "phone", "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "frames": 134, "start": 103, "end": 134, "idx": "5_3"}, {"beat": "b7", "script": "beat_scene.py", "object": "cta", "args": "--haze 1", "frames": 162, "start": 1, "end": 41, "idx": "6_0"}, {"beat": "b7", "script": "beat_scene.py", "object": "cta", "args": "--haze 1", "frames": 162, "start": 42, "end": 82, "idx": "6_1"}, {"beat": "b7", "script": "beat_scene.py", "object": "cta", "args": "--haze 1", "frames": 162, "start": 83, "end": 123, "idx": "6_2"}, {"beat": "b7", "script": "beat_scene.py", "object": "cta", "args": "--haze 1", "frames": 162, "start": 124, "end": 162, "idx": "6_3"}]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender
+        run: |
+          set -euo pipefail
+          if command -v blender >/dev/null; then exit 0; fi
+          # The Blender CDN answers 403 when many matrix jobs pull the tarball at
+          # once, which kills the job before it renders anything. Retry with
+          # backoff before giving up.
+          ok=0
+          for attempt in 1 2 3 4; do
+            if curl -fsSL --retry 2 --retry-delay 5 --retry-all-errors \
+                 -o /tmp/b.tar.xz \
+                 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz; then
+              ok=1; break
+            fi
+            echo "Blender download attempt $attempt failed, waiting"
+            sleep $((attempt * 15))
+          done
+          if [ "$ok" != 1 ]; then echo "could not fetch Blender"; exit 1; fi
+          mkdir -p "$HOME/blender" && tar -xJf /tmp/b.tar.xz -C "$HOME/blender" --strip-components=1
+          echo "$HOME/blender" >> "$GITHUB_PATH"
+      - name: Render this range
+        run: |
+          set -euo pipefail
+          blender -b -P tools/blender/beat_scene.py -- \
+            --object "${{ matrix.job.object }}" \
+            --out "out/${{ matrix.job.beat }}" --frames "${{ matrix.job.frames }}" \
+            --start "${{ matrix.job.start }}" --end "${{ matrix.job.end }}" \
+            --res 1080x1920 --samples 8 ${{ matrix.job.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.job.idx }}
+          path: out/${{ matrix.job.beat }}/
+          retention-days: 7
+          if-no-files-found: error
+
+  beats:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        beat: [{"name": "b1", "line": "أول جوال في الدنيا كان وزنه كيلو"}, {"name": "b2", "line": "وبطاريته تاخذ عشر ساعات شحن"}, {"name": "b3", "line": "وسعره كان حوالي أربعة آلاف دولار"}, {"name": "b4", "line": "وبفلوس اليوم تساوي ١٢٨٠٠ دولار"}, {"name": "b5", "line": "وشاشته LED وتحفظ ٣٠ رقم بس"}, {"name": "b6", "line": "وطوله ٢٥ سنتي مثل طوبة في يدك"}, {"name": "b7", "line": "مين يدفع ١٢٨٠٠ في جوال يقعد نص ساعة؟"}]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Assemble this beat with the card
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core >/dev/null
+          pip install -q pillow
+          B="${{ matrix.beat.name }}"
+          mkdir -p all
+          i=0
+          for f in $(ls frames/frames-*/"$B"/f_*.png 2>/dev/null | sort); do
+            cp "$f" "all/$(printf 'f_%05d.png' $i)"; i=$((i+1))
+          done
+          echo "frames for $B: $i"
+          python3 tools/card_overlay.py --line "${{ matrix.beat.line }}" \
+            --out card.png --size 1080x1920
+          ffmpeg -y -v error -framerate 24 -i all/f_%05d.png -i card.png \
+            -filter_complex "[0:v][1:v]overlay=0:0:format=auto,format=yuv420p" \
+            -c:v libx264 -crf 18 -preset medium "$B.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beat-${{ matrix.beat.name }}
+          path: ${{ matrix.beat.name }}.mp4
+          retention-days: 7
+          if-no-files-found: error
+
+  final:
+    needs: beats
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: beat-*
+          path: beats
+      - name: Concatenate
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          : > list.txt
+          for f in $(ls beats/beat-*/*.mp4 | sort); do echo "file '$PWD/$f'" >> list.txt; done
+          ffmpeg -y -v error -f concat -safe 0 -i list.txt -c copy short.mp4
+          ffprobe -v error -show_entries format=duration,size -of csv=p=0 short.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: st18-1080
+          path: short.mp4
+          retention-days: 14
+          if-no-files-found: error

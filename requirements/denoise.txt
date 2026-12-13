@@ -1,0 +1,5 @@
+# DeepFilterNet3 - pulls CPU torch (~800 MB on disk, ~600 MB of RAM at run time)
+deepfilternet>=0.5.6
+# torchaudio 2.1 needs a working audio backend to read the wav; without
+# soundfile DeepFilterNet dies with "Couldn't find appropriate backend"
+soundfile

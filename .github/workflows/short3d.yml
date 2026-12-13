@@ -1,0 +1,184 @@
+name: render short 3D
+
+# A whole short in one dispatch: every beat's frame ranges are separate jobs,
+# so the beats render in parallel instead of one after another. Beat jobs
+# upload their frames, the beat-join jobs assemble each beat with the card, and
+# the final job concatenates the beats, mixes the voice and the music bed, and
+# uploads the short.
+
+on:
+  workflow_dispatch:
+    inputs:
+      beats_file:
+        description: "beats file in the repo"
+        default: beats/st18.json
+      ranges_per_beat:
+        description: "frame ranges per beat"
+        default: "4"
+      samples:
+        description: "cycles samples"
+        default: "10"
+      res:
+        description: "render resolution WxH"
+        default: "1080x1920"
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}:latest
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      beats: ${{ steps.m.outputs.beats }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 tools/plan_beats.py --file "${{ inputs.beats_file }}" \
+            --ranges "${{ inputs.ranges_per_beat }}" >> "$GITHUB_OUTPUT"
+
+  frames:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender
+        run: |
+          set -euo pipefail
+          if command -v blender >/dev/null; then exit 0; fi
+          # The Blender CDN answers 403 when many matrix jobs pull the tarball at
+          # once, which kills the job before it renders anything. Retry with
+          # backoff before giving up.
+          ok=0
+          for attempt in 1 2 3 4; do
+            if curl -fsSL --retry 2 --retry-delay 5 --retry-all-errors \
+                 -o /tmp/b.tar.xz \
+                 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz; then
+              ok=1; break
+            fi
+            echo "Blender download attempt $attempt failed, waiting"
+            sleep $((attempt * 15))
+          done
+          if [ "$ok" != 1 ]; then echo "could not fetch Blender"; exit 1; fi
+          mkdir -p "$HOME/blender" && tar -xJf /tmp/b.tar.xz -C "$HOME/blender" --strip-components=1
+          echo "$HOME/blender" >> "$GITHUB_PATH"
+      - name: Render this range
+        run: |
+          set -euo pipefail
+          blender -b -P "tools/blender/${{ matrix.job.script }}" -- \
+            --object "${{ matrix.job.object }}" \
+            --out "out/${{ matrix.job.beat }}" --frames "${{ matrix.job.frames }}" \
+            --start "${{ matrix.job.start }}" --end "${{ matrix.job.end }}" \
+            --res "${{ inputs.res }}" --samples "${{ inputs.samples }}" \
+            ${{ matrix.job.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.job.idx }}
+          path: out/${{ matrix.job.beat }}/
+          retention-days: 7
+          if-no-files-found: error
+
+  beats:
+    needs: [plan, frames]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        beat: ${{ fromJSON(needs.plan.outputs.beats) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Assemble this beat with the card
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core >/dev/null
+          pip install -q pillow
+          B="${{ matrix.beat.name }}"
+          mkdir -p all
+          i=0
+          # only the ranges that belong to this beat, in frame order
+          for f in $(ls frames/frames-*/"$B"/f_*.png 2>/dev/null | sort); do
+            cp "$f" "all/$(printf 'f_%05d.png' $i)"; i=$((i+1))
+          done
+          echo "frames for $B: $i"
+          python3 tools/card_overlay.py --line "${{ matrix.beat.line }}" \
+            --out card.png --size "${{ inputs.res }}"
+          ffmpeg -y -v error -framerate 24 -i all/f_%05d.png -i card.png \
+            -filter_complex "[0:v][1:v]overlay=0:0:format=auto,format=yuv420p" \
+            -c:v libx264 -crf 18 -preset medium "$B.mp4"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 "$B.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beat-${{ matrix.beat.name }}
+          path: ${{ matrix.beat.name }}.mp4
+          retention-days: 7
+          if-no-files-found: error
+
+  final:
+    needs: beats
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: beat-*
+          path: beats
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Voice takes from the private companion repo
+        env:
+          AUDIO_TOKEN: ${{ secrets.AUDIO_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          # The recorded takes are the owner's own voice and are not in this
+          # public repo. They live in the private repo framefact/short-render-audio.
+          # Without the secret this step does nothing and the short is delivered
+          # picture-only, which is what happened before the takes existed.
+          if [ -z "${AUDIO_TOKEN:-}" ]; then
+            echo "AUDIO_REPO_TOKEN not set; continuing without the voice takes"
+            exit 0
+          fi
+          mkdir -p build/voice-src
+          curl -fsSL -H "Authorization: Bearer $AUDIO_TOKEN" \
+            https://api.github.com/repos/framefact/short-render-audio/tarball/main \
+            | tar -xz -C build/voice-src --strip-components=1
+          find build/voice-src/assets/voice -name '*.wav' | wc -l
+      - name: Concatenate, mix, deliver
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          : > list.txt
+          for f in $(ls beats/beat-*/*.mp4 | sort); do
+            echo "file '$PWD/$f'" >> list.txt
+          done
+          ffmpeg -y -v error -f concat -safe 0 -i list.txt -c copy short_video.mp4
+          # voice + music bed if they are present in the repo, otherwise the
+          # picture alone so the artifact always lands
+          if [ -f build/voice.wav ]; then
+            ffmpeg -y -v error -i short_video.mp4 -i build/voice.wav \
+              -c:v copy -c:a aac -shortest short.mp4
+          else
+            cp short_video.mp4 short.mp4
+          fi
+          ffprobe -v error -show_entries format=duration,size -of csv=p=0 short.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short-3d
+          path: short.mp4
+          retention-days: 14
+          if-no-files-found: error

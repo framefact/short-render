@@ -1,0 +1,195 @@
+name: render short
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "topic only: Gemini writes the script and voices it (Charon), overrides config"
+        default: ""
+        required: false
+      config:
+        description: "path to the short config json"
+        default: configs/example_sunset.json
+        required: true
+      timing_source:
+        description: "auto (edge-tts word boundaries) | asr (faster-whisper) | tts"
+        default: auto
+        required: true
+      asr_model:
+        description: "faster-whisper model if timing_source=asr (tiny/base/small/medium/large-v3)"
+        default: small
+        required: true
+      tts_mode:
+        description: "auto (Gemini TTS, edge fallback) | edge (skip Gemini TTS)"
+        default: auto
+        required: true
+      with_denoise:
+        description: "install DeepFilterNet (torch, +1 GB, ~4 min)"
+        type: boolean
+        default: true
+      with_images:
+        description: "install rembg / Real-ESRGAN / GFPGAN (only for subject cutouts)"
+        type: boolean
+        default: false
+      with_whisperx:
+        description: "install WhisperX (word alignment; needs the RAM the runner has)"
+        type: boolean
+        default: false
+      with_rife:
+        description: "install RIFE for frame interpolation (needs the weights from Google Drive)"
+        type: boolean
+        default: false
+  push:
+    paths:
+      - "configs/**"
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prebuilt image
+        id: img
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}:latest
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          # private package: log in first, then pull. Any failure just means the
+          # run falls back to installing the toolchain the old way.
+          if echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin >/dev/null 2>&1 \
+             && docker pull "$IMAGE" >/dev/null 2>&1; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "prebuilt image ready: $IMAGE"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::prebuilt image unavailable, installing the toolchain in this run"
+          fi
+
+      - name: Free disk space
+        if: steps.img.outputs.ok != 'true'
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+          sudo docker image prune -af 2>/dev/null || true
+          df -h / | tail -1
+
+      - uses: actions/setup-python@v5
+        if: steps.img.outputs.ok != 'true'
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip and models
+        if: steps.img.outputs.ok != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface
+          key: ${{ runner.os }}-vid-${{ hashFiles('requirements/*.txt') }}
+
+      - name: Install toolchain
+        if: steps.img.outputs.ok != 'true'
+        env:
+          FLAGS: >-
+            ${{ (github.event_name == 'workflow_dispatch' && inputs.with_denoise && !inputs.with_whisperx) && '--with-denoise' || '' }}
+            ${{ (github.event_name == 'workflow_dispatch' && inputs.with_images) && '--with-images' || '' }}
+        run: |
+          set -euo pipefail
+          ./setup.sh $FLAGS
+
+      - name: Optional extras (WhisperX / RIFE)
+        # WhisperX and DeepFilterNet cannot share this venv: DeepFilterNet needs
+        # torchaudio 2.1.2, WhisperX pulls a much newer torch. With whisperx on,
+        # the run is installed without the denoiser.
+        if: steps.img.outputs.ok != 'true' && github.event_name == 'workflow_dispatch' && (inputs.with_whisperx || inputs.with_rife)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.with_whisperx }}" = "true" ]; then
+            sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android 2>/dev/null || true
+            df -h / | tail -1
+            .venv/bin/pip install -q --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+            .venv/bin/pip install -q --no-cache-dir whisperx || echo "::warning::whisperx install failed, timing will fall back"
+            df -h / | tail -1
+          fi
+          if [ "${{ inputs.with_rife }}" = "true" ]; then
+            # RIFE ships no pip package and keeps its weights on Google Drive;
+            # the repo clones and downloads them here. GPU is still much faster.
+            git clone --depth 1 https://github.com/hzwer/Practical-RIFE /tmp/rife || true
+            echo "RIFE cloned to /tmp/rife - weights are not fetched automatically"
+          fi
+
+      - name: Script and voice from a topic
+        if: github.event_name == 'workflow_dispatch' && inputs.topic != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TTS_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.tts_mode || 'auto' }}
+          IMAGE: ghcr.io/${{ github.repository }}:latest
+          USE_IMAGE: ${{ steps.img.outputs.ok }}
+        run: |
+          set -euo pipefail
+          PY=".venv/bin/python"
+          if [ "$USE_IMAGE" = "true" ]; then
+            # the image carries the dependencies; the checkout is mounted over
+            # it, so the code that runs is always the code in this commit
+            PY="docker run --rm -v $PWD:/w -w /w -e GEMINI_API_KEY -e TTS_MODE $IMAGE /opt/venv/bin/python"
+            # fonts live in the checkout, not the image: fetch them into the
+            # mounted workdir so Pillow and libass both find them
+            docker run --rm -v "$PWD:/w" -w /w "$IMAGE" bash setup.sh --fonts-only
+          fi
+          $PY -m pipeline.topic \
+            --topic "${{ inputs.topic }}" \
+            --template configs/showcase_tides.json \
+            --out configs/.gh-topic.json \
+            --voice Charon
+
+      - name: Render
+        env:
+          CONFIG: ${{ (github.event_name == 'workflow_dispatch' && inputs.topic != '') && 'configs/.gh-topic.json' || (github.event_name == 'workflow_dispatch' && inputs.config || 'configs/example_sunset.json') }}
+          TIMING_SOURCE: ${{ github.event_name == 'workflow_dispatch' && inputs.timing_source || 'auto' }}
+          TTS_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.tts_mode || 'auto' }}
+          ASR_MODEL: ${{ github.event_name == 'workflow_dispatch' && inputs.asr_model || 'small' }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          IMAGE: ghcr.io/${{ github.repository }}:latest
+          USE_IMAGE: ${{ steps.img.outputs.ok }}
+        run: |
+          set -euo pipefail
+          PY=".venv/bin/python"
+          if [ "$USE_IMAGE" = "true" ]; then
+            PY="docker run --rm -v $PWD:/w -w /w -e HF_TOKEN -e GEMINI_API_KEY $IMAGE /opt/venv/bin/python"
+            docker run --rm -v "$PWD:/w" -w /w "$IMAGE" bash setup.sh --fonts-only
+            if [ "${{ inputs.with_denoise }}" = "true" ]; then
+              echo "::warning::denoise is not in the prebuilt image; the audio still goes through loudness and clean, but DeepFilterNet is skipped"
+            fi
+          fi
+          $PY tools/gh_config.py "$CONFIG"
+          $PY run.py --config "${CONFIG%/*}/.gh-config.json"
+
+      - name: Show stage timings
+        if: always()
+        run: cat build/*/stage_timings.json 2>/dev/null || true
+
+      - name: Upload the short
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ github.run_number }}
+          path: |
+            build/*/*.mp4
+            !build/*/video.mp4
+            build/*/captions.ass
+            build/*/captions.srt
+            build/*/timing.json
+            build/*/cover.png
+            build/*/qc/*.jpg
+          retention-days: 14
+          if-no-files-found: error

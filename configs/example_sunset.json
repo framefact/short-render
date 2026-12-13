@@ -1,0 +1,65 @@
+{
+  "slug": "sunset",
+  "size": [1080, 1920],
+  "fps": 30,
+  "voice": "ar-EG-SalmaNeural",
+  "rate": "+4%",
+  "gap": 0.22,
+  "tail": 0.5,
+  "lufs": -16,
+  "theme": {
+    "bg_top": "#0a0f24",
+    "bg_bottom": "#1b2a4a",
+    "accent": "#ffd166",
+    "accent2": "#4ea8de",
+    "text": "#f7f9fc",
+    "muted": "#9fb0c9"
+  },
+  "captions": {"font": "Noto Sans Arabic", "max_words": 3, "max_chars": 17, "margin_v": 210},
+  "sound": {"enabled": true},
+  "timing": {"source": "auto", "model": "small"},
+  "scenes": [
+    {
+      "kind": "title",
+      "kicker": "وقت الغروب",
+      "headline": "ليه السما\nبتبقى حمرا؟",
+      "latin": "Why the sky turns red",
+      "text": "بصّ للسماء وقت الغروب. ليه بتبقى حمرا بالشكل ده؟"
+    },
+    {
+      "kind": "point",
+      "kicker": "ضوء أبيض",
+      "headline": "الشمس بتبعت ضوء أبيض",
+      "latin": "White light holds every colour",
+      "text": "الشمس بتبعت ضوء أبيض، بس الضوء ده جواه كل ألوان الطيف."
+    },
+    {
+      "kind": "point",
+      "kicker": "التشتت",
+      "headline": "الأزرق بيتشتت\nويروح بعيد",
+      "latin": "Blue scatters away",
+      "text": "لما الضوء يعدّي في الهوا، اللون الأزرق بيتشتت ويروح بعيد."
+    },
+    {
+      "kind": "point",
+      "kicker": "مسافة أطول",
+      "headline": "وقت الغروب الضوء\nبيقطع مسافة أطول",
+      "latin": "A longer path through the air",
+      "text": "وقت الغروب، الضوء بيقطع مسافة أطول بكتير جوه الهوا."
+    },
+    {
+      "kind": "list",
+      "kicker": "اللي بيوصل لعينك",
+      "headline": "الأحمر هو اللي بيوصل",
+      "items": ["الأزرق بيتوه", "الأحمر بيفضل", "والبخار بيقوّيه"],
+      "text": "فالأزرق كله بيتوه، واللي بيوصل لعينك هو الأحمر والبرتقاني."
+    },
+    {
+      "kind": "title",
+      "kicker": "الخلاصة",
+      "headline": "السما كل يوم\nلوحة",
+      "latin": "Every sunset is a new painting",
+      "text": "عشان كده السما كل يوم بتتحول لوحة."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+ "slug": "vec_test",
+ "size": [
+  720,
+  1280
+ ],
+ "fps": 24,
+ "voice_mode": "files",
+ "voice_dir": "../assets/voice",
+ "gap": 0.12,
+ "tail": 0.35,
+ "lufs": -15,
+ "theme": {
+  "bg_top": "#E0D0B0",
+  "bg_bottom": "#E0D8C8",
+  "accent": "#FBCA43",
+  "accent2": "#8B6A4B",
+  "text": "#2E1C09",
+  "muted": "#6B4A32"
+ },
+ "captions": {
+  "enabled": false,
+  "font": "Noto Sans Arabic",
+  "size": 54,
+  "max_words": 3,
+  "max_chars": 15,
+  "margin_v": 170,
+  "outline": 6
+ },
+ "sound": {
+  "enabled": true,
+  "whoosh_gain": 0.06,
+  "hit_gain": 0.07,
+  "ting_gain": 0.03
+ },
+ "timing": {
+  "source": "asr",
+  "model": "small"
+ },
+ "render": {
+  "transition": 0,
+  "zoom": 0,
+  "crf": 20,
+  "preset": "veryfast"
+ },
+ "scenes": [
+  {
+   "kind": "vector",
+   "diagram": "waterline",
+   "cards": [
+    {
+     "text": "عمرك سألت نفسك إيه اللي",
+     "highlight": "عمرك"
+    },
+    {
+     "text": "بيحصل لما تغرق؟",
+     "highlight": "بيحصل"
+    }
+   ],
+   "text": "عمرك سألت نفسك إيه اللي بيحصل لما تغرق؟",
+   "motion": {
+    "push": 0.06
+   },
+   "voice_file": "tide_seg_01.wav",
+   "kicker": "",
+   "headline": "",
+   "latin": ""
+  },
+  {
+   "kind": "vector",
+   "diagram": "cutaway",
+   "cards": [
+    {
+     "text": "أول حاجة الجسم بيعملها إنه يحبس النفس",
+     "highlight": "بيعملها"
+    }
+   ],
+   "text": "أول حاجة الجسم بيعملها إنه يحبس النفس",
+   "motion": {
+    "push": 0.075
+   },
+   "voice_file": "tide_seg_02.wav",
+   "kicker": "",
+   "headline": "",
+   "latin": ""
+  },
+  {
+   "kind": "vector",
+   "diagram": "pulse",
+   "cards": [
+    {
+     "text": "بعد ٣٠ ثانية النبض بيبدأ يعلى",
+     "highlight": "ثانية"
+    }
+   ],
+   "text": "بعد ٣٠ ثانية النبض بيبدأ يعلى",
+   "motion": {
+    "push": 0.05
+   },
+   "voice_file": "tide_seg_03.wav",
+   "kicker": "",
+   "headline": "",
+   "latin": ""
+  },
+  {
+   "kind": "vector",
+   "diagram": "waterline",
+   "cards": [
+    {
+     "text": "العضلات بتضعف والحركة بتبقى تقيلة",
+     "highlight": "العضلات"
+    }
+   ],
+   "text": "العضلات بتضعف والحركة بتبقى تقيلة",
+   "motion": {
+    "push": 0.08
+   },
+   "voice_file": "tide_seg_04.wav",
+   "kicker": "",
+   "headline": "",
+   "latin": ""
+  },
+  {
+   "kind": "vector",
+   "diagram": "wrong",
+   "cards": [
+    {
+     "text": "لو عافر بقوة هتغرق أسرع",
+     "highlight": "هتغرق"
+    }
+   ],
+   "text": "لو عافر بقوة هتغرق أسرع",
+   "motion": {
+    "push": 0.06
+   },
+   "voice_file": "tide_seg_05.wav",
+   "kicker": "",
+   "headline": "",
+   "latin": ""
+  },
+  {
+   "kind": "vector",
+   "diagram": "timeline",
+   "cards": [
+    {
+     "text": "الهدوء هو اللي بيطول الوقت",
+     "highlight": "الهدوء"
+    }
+   ],
+   "text": "الهدوء هو اللي بيطول الوقت",
+   "motion": {
+    "push": 0.075
+   },
+   "voice_file": "tide_seg_06.wav",
+   "kicker": "",
+   "headline": "",
+   "latin": ""
+  },
+  {
+   "kind": "vector",
+   "diagram": "cta",
+   "cards": [
+    {
+     "text": "وإنت لو مكانه تعمل إيه؟",
+     "highlight": "مكانه"
+    }
+   ],
+   "text": "وإنت لو مكانه تعمل إيه؟",
+   "motion": {
+    "push": 0.05
+   },
+   "voice_file": "tide_seg_07.wav",
+   "kicker": "",
+   "headline": "",
+   "latin": ""
+  }
+ ],
+ "voice": "files"
+}

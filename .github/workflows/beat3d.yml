@@ -1,0 +1,131 @@
+name: render 3D beat
+
+# One 3D beat, rendered as parallel frame ranges by Blender on several
+# runners, then joined with a stream copy and the cream card composited on top.
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "blender beat script under tools/blender/"
+        default: beat18_hook.py
+      line:
+        description: "the Arabic line for the cream card"
+        default: "أول جوال في الدنيا كان وزنه كيلو"
+      frames:
+        description: "how many frames the beat is"
+        default: "72"
+      ranges:
+        description: "how many parallel ranges"
+        default: "8"
+      samples:
+        description: "cycles samples"
+        default: "16"
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}:latest
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        range: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Blender
+        run: |
+          set -euo pipefail
+          if command -v blender >/dev/null; then blender --version | head -1; exit 0; fi
+          # The Blender CDN answers 403 when many matrix jobs pull the tarball at
+          # once, which kills the job before it renders anything. Retry with
+          # backoff before giving up.
+          ok=0
+          for attempt in 1 2 3 4; do
+            if curl -fsSL --retry 2 --retry-delay 5 --retry-all-errors \
+                 -o /tmp/b.tar.xz \
+                 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz; then
+              ok=1; break
+            fi
+            echo "Blender download attempt $attempt failed, waiting"
+            sleep $((attempt * 15))
+          done
+          if [ "$ok" != 1 ]; then echo "could not fetch Blender"; exit 1; fi
+          mkdir -p "$HOME/blender" && tar -xJf /tmp/b.tar.xz -C "$HOME/blender" --strip-components=1
+          echo "$HOME/blender" >> "$GITHUB_PATH"
+
+      - name: This range
+        run: |
+          set -euo pipefail
+          TOTAL=${{ inputs.frames }}
+          N=${{ inputs.ranges }}
+          I=${{ matrix.range }}
+          STEP=$(( (TOTAL + N - 1) / N ))
+          S=$(( I * STEP + 1 ))
+          E=$(( S + STEP - 1 ))
+          if [ "$E" -gt "$TOTAL" ]; then E=$TOTAL; fi
+          if [ "$S" -gt "$TOTAL" ]; then echo "range past the end, nothing to do"; exit 0; fi
+          echo "rendering $S-$E of $TOTAL"
+          blender -b -P "tools/blender/${{ inputs.script }}" -- \
+            --out "out/range_$I" --frames "$TOTAL" --start "$S" --end "$E" \
+            --res 2160x3840 --samples "${{ inputs.samples }}"
+          ls "out/range_$I" | head -3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: range-${{ matrix.range }}
+          path: out/range_${{ matrix.range }}/
+          retention-days: 7
+          if-no-files-found: warn
+
+  join:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: range-*
+          path: ranges
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Assemble, card, encode
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core >/dev/null
+          pip install -q pillow
+          mkdir -p all
+          i=0
+          for d in $(ls -d ranges/range-* | sort -t- -k2 -n); do
+            for f in $(ls "$d"/f_*.png | sort); do
+              cp "$f" "all/$(printf 'f_%05d.png' $i)"
+              i=$((i+1))
+            done
+          done
+          echo "frames collected: $i"
+          python3 tools/card_overlay.py --line "${{ inputs.line }}" \
+            --out card.png --size 2160x3840
+          ffmpeg -y -v error -framerate 24 -i all/f_%05d.png -i card.png \
+            -filter_complex "[0:v][1:v]overlay=0:0:format=auto,format=yuv420p" \
+            -c:v libx264 -crf 18 -preset medium beat.mp4
+          ffprobe -v error -show_entries format=duration,size -of csv=p=0 beat.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beat-3d
+          path: beat.mp4
+          retention-days: 14
+          if-no-files-found: error

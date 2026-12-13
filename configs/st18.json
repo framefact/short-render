@@ -1,0 +1,151 @@
+{
+  "slug": "st18",
+  "size": [
+    2160,
+    3840
+  ],
+  "fps": 24,
+  "voice_mode": "files",
+  "voice_dir": "../assets/voice/st18",
+  "gap": 0.14,
+  "tail": 0.4,
+  "lufs": -15,
+  "theme": {
+    "bg_top": "#E0D0B0",
+    "bg_bottom": "#E0D8C8",
+    "accent": "#FBCA43",
+    "accent2": "#8B6A4B",
+    "text": "#2E1C09",
+    "muted": "#6B4A32"
+  },
+  "captions": {
+    "enabled": false,
+    "font": "Noto Sans Arabic",
+    "size": 54,
+    "max_words": 3,
+    "max_chars": 15,
+    "margin_v": 170,
+    "outline": 6
+  },
+  "sound": {
+    "enabled": true,
+    "whoosh_gain": 0.06,
+    "hit_gain": 0.07,
+    "ting_gain": 0.03
+  },
+  "timing": {
+    "source": "asr",
+    "model": "small"
+  },
+  "render": {
+    "transition": 0.3,
+    "zoom": 0,
+    "crf": 20,
+    "preset": "veryfast",
+    "scene_engine": "vector",
+    "fill": 1.2
+  },
+  "cover": {
+    "enabled": true,
+    "headline": "أول موبايل",
+    "kicker": "وزنه كيلو وسعره ٤٠٠٠ دولار",
+    "art": "surface",
+    "variants": [
+      "deep"
+    ]
+  },
+  "scenes": [
+    {
+      "kind": "vector",
+      "diagram": "wrong",
+      "cards": [
+        {
+          "text": "أول موبايل في الدنيا طلع",
+          "highlight": "موبايل"
+        },
+        {
+          "text": "سنة 1983، وكان وزنه كيلو كامل.",
+          "highlight": "1983"
+        }
+      ],
+      "text": "أول موبايل في الدنيا طلع سنة 1983، وكان وزنه كيلو كامل.",
+      "motion": {
+        "push": 0.1
+      },
+      "voice_file": "st18_seg_01.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "The first mobile phone came out in 1983 and weighed a full kilo.",
+      "fill": 1.0,
+      "crop_bias": 0.0
+    },
+    {
+      "kind": "vector",
+      "diagram": "timeline",
+      "cards": [
+        {
+          "text": "وسعره كان حوالي 4000 دولار،",
+          "highlight": "دولار"
+        },
+        {
+          "text": "أغلى من موبايلات النهاردة بكتير.",
+          "highlight": "موبايلات"
+        }
+      ],
+      "text": "وسعره كان حوالي 4000 دولار، أغلى من موبايلات النهاردة بكتير.",
+      "motion": {
+        "push": 0.07
+      },
+      "voice_file": "st18_seg_02.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "It cost about 4,000 dollars, more than most phones today.",
+      "fill": 1.0,
+      "crop_bias": 0.45
+    },
+    {
+      "kind": "vector",
+      "diagram": "pulse",
+      "cards": [
+        {
+          "text": "وشحنه كان يكفي نص ساعة كلام بس.",
+          "highlight": "وشحنه"
+        }
+      ],
+      "text": "وشحنه كان يكفي نص ساعة كلام بس.",
+      "motion": {
+        "push": 0.1
+      },
+      "voice_file": "st18_seg_03.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "A full charge gave you just thirty minutes of talk time.",
+      "fill": 1.3,
+      "crop_bias": 0.0
+    },
+    {
+      "kind": "vector",
+      "diagram": "cta",
+      "cards": [
+        {
+          "text": "تفتكر كان بيتشحن كام ساعة",
+          "highlight": "بيتشحن"
+        },
+        {
+          "text": "عشان يديك نص ساعة؟",
+          "highlight": "ساعة"
+        }
+      ],
+      "text": "تفتكر كان بيتشحن كام ساعة عشان يديك نص ساعة؟",
+      "motion": {
+        "push": 0.07
+      },
+      "voice_file": "st18_seg_04.wav",
+      "kicker": "",
+      "headline": "",
+      "latin": "How long did it take to charge for those thirty minutes?",
+      "fill": 1.15,
+      "crop_bias": 0.0
+    }
+  ]
+}
