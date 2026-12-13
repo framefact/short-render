@@ -1,0 +1,213 @@
+name: render short (matrix)
+
+# One short, rendered as N parallel frame ranges on N runners, then joined with
+# a stream copy. The audio steps run once in prep; the frame jobs only paint.
+
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: "path to the short config json"
+        default: configs/st18.json
+        required: true
+      ranges:
+        description: "how many parallel frame ranges"
+        default: "8"
+        required: true
+
+concurrency:
+  group: matrix-${{ github.ref }}-${{ inputs.config }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}:latest
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+      slug: ${{ steps.split.outputs.slug }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull the prebuilt image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          # eight runners pulling the same private image at once get throttled:
+          # retry instead of failing the whole range on a registry hiccup
+          for i in 1 2 3 4 5; do
+            if docker pull "$IMAGE"; then exit 0; fi
+            echo "pull attempt $i failed, waiting"
+            sleep $((i * 10))
+          done
+          exit 1
+
+      - name: Audio, timing, captions
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD:/w" -w /w "$IMAGE" bash setup.sh --fonts-only
+          docker run --rm -v "$PWD:/w" -w /w "$IMAGE" /opt/venv/bin/python run.py \
+            --config "${{ inputs.config }}" --steps tts,clean,timing,captions
+
+      - name: Split the frames
+        id: split
+        run: |
+          set -euo pipefail
+          python3 - "${{ inputs.config }}" "${{ inputs.ranges }}" <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys, math
+          cfg_path, n = sys.argv[1], int(sys.argv[2])
+          cfg = json.load(open(cfg_path, encoding="utf-8"))
+          slug = cfg["slug"]
+          timing = json.load(open(f"build/{slug}/timing.json", encoding="utf-8"))
+          total = int(round(timing["total"] * cfg["fps"]))
+          step = math.ceil(total / n)
+          ranges = [{"i": i, "start": s, "end": min(s + step, total)}
+                    for i, s in enumerate(range(0, total, step))]
+          print("matrix=" + json.dumps(ranges))
+          print("slug=" + slug)
+          print(f"frames={total}")
+          PY
+
+      - name: Keep the prepared build
+        uses: actions/upload-artifact@v4
+        with:
+          name: prep
+          path: build/${{ steps.split.outputs.slug }}/
+          retention-days: 7
+          if-no-files-found: error
+
+  frames:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull the prebuilt image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          # eight runners pulling the same private image at once get throttled:
+          # retry instead of failing the whole range on a registry hiccup
+          for i in 1 2 3 4 5; do
+            if docker pull "$IMAGE"; then exit 0; fi
+            echo "pull attempt $i failed, waiting"
+            sleep $((i * 10))
+          done
+          exit 1
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: prep
+          path: build/${{ needs.prep.outputs.slug }}
+
+      - name: Render this range
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD:/w" -w /w "$IMAGE" bash setup.sh --fonts-only
+          docker run --rm -v "$PWD:/w" -w /w "$IMAGE" /opt/venv/bin/python tools/render_range.py \
+            --config "${{ inputs.config }}" \
+            --start "${{ matrix.range.start }}" --end "${{ matrix.range.end }}" \
+            --out "build/${{ needs.prep.outputs.slug }}/segments/seg_${{ matrix.range.i }}.mp4"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ matrix.range.i }}
+          path: build/${{ needs.prep.outputs.slug }}/segments/seg_${{ matrix.range.i }}.mp4
+          retention-days: 7
+          if-no-files-found: error
+
+  join:
+    needs: [prep, frames]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull the prebuilt image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          # eight runners pulling the same private image at once get throttled:
+          # retry instead of failing the whole range on a registry hiccup
+          for i in 1 2 3 4 5; do
+            if docker pull "$IMAGE"; then exit 0; fi
+            echo "pull attempt $i failed, waiting"
+            sleep $((i * 10))
+          done
+          exit 1
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: prep
+          path: build/${{ needs.prep.outputs.slug }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: seg-*
+          path: segs
+
+      - name: Join the segments
+        run: |
+          set -euo pipefail
+          SLUG="${{ needs.prep.outputs.slug }}"
+          mkdir -p "build/$SLUG/segments"
+          for d in segs/seg-*; do
+            i="${d##*-}"
+            cp "$d/seg_$i.mp4" "build/$SLUG/segments/seg_$i.mp4"
+          done
+          ls "build/$SLUG/segments" | sort > /dev/null
+          # the concat demuxer resolves relative paths against the list file's
+          # own directory, so the entries have to be absolute
+          : > "build/$SLUG/segments/list.txt"
+          for f in $(ls "build/$SLUG/segments"/seg_*.mp4 | sort); do
+            echo "file '$PWD/$f'" >> "build/$SLUG/segments/list.txt"
+          done
+          ffmpeg -y -v error -f concat -safe 0 -i "build/$SLUG/segments/list.txt" \
+            -c copy "build/$SLUG/video.mp4"
+
+      - name: Sound, mux, cover, qc
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD:/w" -w /w "$IMAGE" bash setup.sh --fonts-only
+          docker run --rm -v "$PWD:/w" -w /w "$IMAGE" /opt/venv/bin/python run.py \
+            --config "${{ inputs.config }}" --steps sound,mux,cover,qc
+
+      - name: Show stage timings
+        if: always()
+        run: cat build/*/stage_timings.json 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ needs.prep.outputs.slug }}
+          path: |
+            build/${{ needs.prep.outputs.slug }}/*.mp4
+            !build/${{ needs.prep.outputs.slug }}/video.mp4
+            !build/${{ needs.prep.outputs.slug }}/segments/**
+            build/${{ needs.prep.outputs.slug }}/cover.png
+            build/${{ needs.prep.outputs.slug }}/timing.json
+            build/${{ needs.prep.outputs.slug }}/qc/*.jpg
+          retention-days: 14
+          if-no-files-found: error

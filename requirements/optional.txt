@@ -1,0 +1,6 @@
+# heavier extras: usable on a GitHub runner, not on a 2 GB box
+whisperx>=3.3            # needs ~4 GB RAM for the small model + the alignment model
+pyannote.audio>=3.1      # gated models: needs an HF token and accepting the terms
+demucs>=4.0              # source separation
+yt-dlp                   # downloading source video (YouTube wants cookies from a browser)
+moviepy>=2.0             # only if you write your own scene code on top

@@ -1,0 +1,243 @@
+{
+ "pebbles": {
+  "file": "pebbles.jpg",
+  "words": [
+   "شط",
+   "رمل",
+   "حصى",
+   "beach",
+   "sand",
+   "pebbles",
+   "shore"
+  ],
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File%3ABeach-sand-stones-pebbles_%2823959011919%29.jpg",
+  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/137643065@N06\">www.Pixel.la Free Stock Photo"
+ },
+ "sun": {
+  "file": "sun.jpg",
+  "words": [
+   "شمس",
+   "نور",
+   "sun",
+   "light",
+   "day"
+  ],
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File%3ASky_Clouds_Sea.jpg",
+  "artist": "Unknown author<span style=\"display: none;\">Unknown author</span>"
+ },
+ "rocks": {
+  "file": "rocks.jpg",
+  "words": [
+   "صخر",
+   "حجر",
+   "ساحل",
+   "rock",
+   "stone",
+   "coast"
+  ],
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File%3ARocks_in_sea_Crete.jpg",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Jebulon\" title=\"User:Jebulon\">Jebulon</a>"
+ },
+ "earth": {
+  "file": "earth.jpg",
+  "words": [
+   "أرض",
+   "كوكب",
+   "فضاء",
+   "earth",
+   "planet",
+   "space"
+  ],
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File%3AAfrica_and_Europe_from_a_Million_Miles_Away.png",
+  "artist": "NASA"
+ },
+ "moon": {
+  "file": "moon.jpg",
+  "words": [
+   "قمر",
+   "ليل",
+   "سماء",
+   "moon",
+   "night",
+   "sky",
+   "gravity"
+  ],
+  "licence": "CC0",
+  "source": "Wikimedia Commons (already in the repo)",
+  "artist": ""
+ },
+ "sand": {
+  "file": "sand.jpg",
+  "words": [
+   "رمل",
+   "شط",
+   "sand",
+   "beach",
+   "tide"
+  ],
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File%3ARub%27_al_Khali_%28Arabian_Empty_Quarter%29_sand_dunes_imaged_by_Terra_%28EOS_AM-1%29.jpg",
+  "artist": "NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team"
+ },
+ "underwater": {
+  "file": "underwater.jpg",
+  "words": [
+   "تحت الميه",
+   "غرق",
+   "عمق",
+   "underwater",
+   "drowning",
+   "deep"
+  ],
+  "licence": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File%3AAmbiance_sous-marine_en_plong%C3%A9e_%28Ifremer_00729-84105_-_37519%29.jpg",
+  "artist": "Olivier Dugornay"
+ },
+ "hands": {
+  "file": "hands.jpg",
+  "words": [
+   "إيد",
+   "جسم",
+   "كوب",
+   "hand",
+   "body",
+   "glass",
+   "drink"
+  ],
+  "licence": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File%3AA_child%27s_hand_reaches_for_a_glass_filled_with_clear_water%2C_positioned_on_a_kitchen_counter_next_to_a_modern_water_dispenser.jpg",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Shixart1985\" title=\"User:Shixart1985\">Shixart1985</a>"
+ },
+ "lake": {
+  "file": "lake.jpg",
+  "words": [
+   "بحيرة",
+   "ميه",
+   "lake",
+   "calm",
+   "water"
+  ],
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File%3AA_Calm_Rainy_Morning_in_Late_Autumn_at_Browne_Lake_Provincial_Park.JPG",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Extemporalist\" title=\"User:Extemporalist\">Extemporalist</a>"
+ },
+ "waves": {
+  "file": "waves.jpg",
+  "words": [
+   "موج",
+   "صخر",
+   "waves",
+   "crash",
+   "sea"
+  ],
+  "licence": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File%3AWaves_Crashing_Against_Rocks_%281090921366%29.jpg",
+  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/76562640@N00\">Rob Young</a> from United King"
+ },
+ "light": {
+  "file": "light.jpg",
+  "words": [
+   "بحر",
+   "سماء",
+   "غروب",
+   "جبل",
+   "sea",
+   "sky",
+   "calm",
+   "mountain",
+   "light"
+  ],
+  "licence": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File%3ASunlight_cracks_through_cloud_cover_in_the_skies_over_Point_Louisa.jpg",
+  "artist": "Ben Hohenstatt"
+ },
+ "clouds": {
+  "file": "clouds.jpg",
+  "words": [
+   "سحاب",
+   "سماء",
+   "غروب",
+   "cloud",
+   "sky",
+   "sunset",
+   "sun"
+  ],
+  "licence": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File%3ACumulonimbus_Clouds.jpg",
+  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/70058529@N00\">Михал Орела</a>"
+ },
+ "sea": {
+  "file": "sea.jpg",
+  "words": [
+   "بحر",
+   "ميه",
+   "موج",
+   "شط",
+   "sea",
+   "ocean",
+   "water",
+   "waves"
+  ],
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File%3ACalm_on_the_Baltic_Sea%2C_Ustka_beach%2C_June_2026.jpg",
+  "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Kawon_Kez_Sel&amp;action=edit&amp;redlink=1\" class=\"new\" title=\""
+ },
+ "water": {
+  "file": "water.jpg",
+  "words": [
+   "ميه",
+   "ماء",
+   "سطح",
+   "water",
+   "surface",
+   "ripple"
+  ],
+  "licence": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File%3AWater_drop_001.jpg",
+  "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/josjos/\">José Manuel Suárez</a> from <a href"
+ },
+ "stars": {
+  "file": "stars.jpg",
+  "words": [
+   "نجوم",
+   "ليل",
+   "فضاء",
+   "stars",
+   "night",
+   "space"
+  ],
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File%3APurple_starry_sky_%28Unsplash%29.jpg",
+  "artist": "Dawid Zawiła <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@davealmine\">davealmine</a>"
+ },
+ "bubbles": {
+  "file": "bubbles.jpg",
+  "words": [
+   "فقاعات",
+   "نفس",
+   "bubbles",
+   "breath",
+   "air"
+  ],
+  "licence": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File%3AUnderwater_view_of_cables_and_connections_in_a_tank_showing_activity_with_bubbles_and_dirt.jpg",
+  "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Shixart1985\" title=\"User:Shixart1985\">Shixart1985</a>"
+ },
+ "sky": {
+  "file": "sky.jpg",
+  "words": [
+   "سماء",
+   "نور",
+   "sky",
+   "blue",
+   "day"
+  ],
+  "licence": "CC BY 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File%3ATrees_rising_out_of_Cheow_Lan_Lake%2C_blue_sky%2C_eternal_summer_in_Surat_Thani_edited.jpg",
+  "artist": "<ul><li><b>Original: </b> <a href=\"//commons.wikimedia.org/wiki/User:Argenberg\" title=\"User:Argenberg\">Vyacheslav Argenb"
+ }
+}

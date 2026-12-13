@@ -1,0 +1,2 @@
+# word timings when the TTS word boundaries are not enough
+faster-whisper>=1.0

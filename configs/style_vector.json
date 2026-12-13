@@ -1,0 +1,55 @@
+{
+ "slug": "vector",
+ "size": [1080, 1920],
+ "fps": 30,
+ "voice_mode": "files",
+ "voice_dir": "../assets/voice/gen",
+ "gap": 0.12,
+ "tail": 0.35,
+ "lufs": -15,
+ "theme": {
+  "bg_top": "#E0D0B0",
+  "bg_bottom": "#E0D8C8",
+  "accent": "#FBCA43",
+  "accent2": "#8B6A4B",
+  "text": "#2E1C09",
+  "muted": "#6B4A32"
+ },
+ "captions": {
+  "enabled": false,
+  "font": "Noto Sans Arabic",
+  "size": 54,
+  "max_words": 3,
+  "max_chars": 15,
+  "margin_v": 170,
+  "outline": 6
+ },
+ "sound": {
+  "enabled": true,
+  "whoosh_gain": 0.06,
+  "hit_gain": 0.07,
+  "ting_gain": 0.03
+ },
+ "timing": {
+  "source": "asr",
+  "model": "small"
+ },
+ "render": {
+  "transition": 0,
+  "zoom": 0,
+  "crf": 20,
+  "preset": "veryfast"
+ },
+ "scenes": [
+  {
+   "kind": "vector",
+   "diagram": "waterline",
+   "cards": [],
+   "voice_file": "",
+   "text": "",
+   "kicker": "",
+   "headline": "",
+   "latin": ""
+  }
+ ]
+}

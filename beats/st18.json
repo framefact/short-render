@@ -1,0 +1,13 @@
+{
+  "slug": "st18",
+  "fps": 24,
+  "beats": [
+    {"name": "b1", "object": "phone",   "frames": 184, "args": "--haze 1", "line": "أول جوال في الدنيا كان وزنه كيلو"},
+    {"name": "b2", "object": "charger", "frames": 126, "args": "--haze 0", "line": "وبطاريته تاخذ عشر ساعات شحن"},
+    {"name": "b3", "object": "coins",   "frames": 133, "args": "--haze 0", "line": "وسعره كان حوالي أربعة آلاف دولار"},
+    {"name": "b4", "object": "coins",   "frames": 104, "args": "--haze 0 --arc0 8 --arc1 -14", "line": "وبفلوس اليوم تساوي ١٢٨٠٠ دولار"},
+    {"name": "b5", "object": "screen",  "frames": 111, "args": "--haze 0", "line": "وشاشته LED وتحفظ ٣٠ رقم بس"},
+    {"name": "b6", "object": "phone",   "frames": 134, "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "line": "وطوله ٢٥ سنتي مثل طوبة في يدك"},
+    {"name": "b7", "object": "cta",     "frames": 162, "args": "--haze 1", "line": "مين يدفع ١٢٨٠٠ في جوال يقعد نص ساعة؟"}
+  ]
+}

@@ -1,0 +1,117 @@
+name: render st19 1080
+
+on:
+  workflow_dispatch:
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [{"beat": "b1", "script": "beat_scene.py", "object": "elevator", "args": "--haze 1 --look 1", "frames": 130, "start": 1, "end": 33, "idx": "0_0"}, {"beat": "b1", "script": "beat_scene.py", "object": "elevator", "args": "--haze 1 --look 1", "frames": 130, "start": 34, "end": 66, "idx": "0_1"}, {"beat": "b1", "script": "beat_scene.py", "object": "elevator", "args": "--haze 1 --look 1", "frames": 130, "start": 67, "end": 99, "idx": "0_2"}, {"beat": "b1", "script": "beat_scene.py", "object": "elevator", "args": "--haze 1 --look 1", "frames": 130, "start": 100, "end": 130, "idx": "0_3"}, {"beat": "b2", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 192, "start": 1, "end": 48, "idx": "1_0"}, {"beat": "b2", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 192, "start": 49, "end": 96, "idx": "1_1"}, {"beat": "b2", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 192, "start": 97, "end": 144, "idx": "1_2"}, {"beat": "b2", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 192, "start": 145, "end": 192, "idx": "1_3"}, {"beat": "b3", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0", "frames": 152, "start": 1, "end": 38, "idx": "2_0"}, {"beat": "b3", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0", "frames": 152, "start": 39, "end": 76, "idx": "2_1"}, {"beat": "b3", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0", "frames": 152, "start": 77, "end": 114, "idx": "2_2"}, {"beat": "b3", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0", "frames": 152, "start": 115, "end": 152, "idx": "2_3"}, {"beat": "b4", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "frames": 171, "start": 1, "end": 43, "idx": "3_0"}, {"beat": "b4", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "frames": 171, "start": 44, "end": 86, "idx": "3_1"}, {"beat": "b4", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "frames": 171, "start": 87, "end": 129, "idx": "3_2"}, {"beat": "b4", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "frames": 171, "start": 130, "end": 171, "idx": "3_3"}, {"beat": "b5", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0", "frames": 127, "start": 1, "end": 32, "idx": "4_0"}, {"beat": "b5", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0", "frames": 127, "start": 33, "end": 64, "idx": "4_1"}, {"beat": "b5", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0", "frames": 127, "start": 65, "end": 96, "idx": "4_2"}, {"beat": "b5", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0", "frames": 127, "start": 97, "end": 127, "idx": "4_3"}, {"beat": "b6", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 93, "start": 1, "end": 24, "idx": "5_0"}, {"beat": "b6", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 93, "start": 25, "end": 48, "idx": "5_1"}, {"beat": "b6", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 93, "start": 49, "end": 72, "idx": "5_2"}, {"beat": "b6", "script": "beat_scene.py", "object": "elevator", "args": "--haze 0 --arc0 8 --arc1 -14", "frames": 93, "start": 73, "end": 93, "idx": "5_3"}, {"beat": "b7", "script": "beat_scene.py", "object": "cta", "args": "--haze 1 --look 1", "frames": 93, "start": 1, "end": 24, "idx": "6_0"}, {"beat": "b7", "script": "beat_scene.py", "object": "cta", "args": "--haze 1 --look 1", "frames": 93, "start": 25, "end": 48, "idx": "6_1"}, {"beat": "b7", "script": "beat_scene.py", "object": "cta", "args": "--haze 1 --look 1", "frames": 93, "start": 49, "end": 72, "idx": "6_2"}, {"beat": "b7", "script": "beat_scene.py", "object": "cta", "args": "--haze 1 --look 1", "frames": 93, "start": 73, "end": 93, "idx": "6_3"}]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender
+        run: |
+          set -euo pipefail
+          if command -v blender >/dev/null; then exit 0; fi
+          # The Blender CDN answers 403 when many matrix jobs pull the tarball at
+          # once, which kills the job before it renders anything. Retry with
+          # backoff before giving up.
+          ok=0
+          for u in \
+            https://github.com/framefact/short-render/releases/download/blender-4.2.3/blender-4.2.3-linux-x64.tar.xz \
+            https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz ; do
+            for attempt in 1 2 3; do
+              if curl -fsSL --retry 2 --retry-delay 5 --retry-all-errors -o /tmp/b.tar.xz "$u"; then
+                ok=1; break 2
+              fi
+              echo "download failed (attempt $attempt) $u"
+              sleep $((attempt * 10))
+            done
+          done
+          if [ "$ok" != 1 ]; then echo "could not fetch Blender"; exit 1; fi
+          mkdir -p "$HOME/blender" && tar -xJf /tmp/b.tar.xz -C "$HOME/blender" --strip-components=1
+          echo "$HOME/blender" >> "$GITHUB_PATH"
+      - name: Render this range
+        run: |
+          set -euo pipefail
+          blender -b -P tools/blender/beat_scene.py -- \
+            --object "${{ matrix.job.object }}" \
+            --out "out/${{ matrix.job.beat }}" --frames "${{ matrix.job.frames }}" \
+            --start "${{ matrix.job.start }}" --end "${{ matrix.job.end }}" \
+            --res 1080x1920 --samples 1 ${{ matrix.job.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.job.idx }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: error
+
+  beats:
+    needs: frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        beat: [{"name": "b1", "line": "واحد قطع سلك المصعد بفأس قدام الجمهور، والمصعد ما طاح."}, {"name": "b2", "line": "صار هذا سنة 1854 في قصر كريستال في نيويورك، والفكرة نفسها اخترعت سنة 1853."}, {"name": "b3", "line": "السر فرامل تنقفل على القضبان أوتوماتيك أول ما السلك يرتخي أو السرعة تزيد."}, {"name": "b4", "line": "وبعدها، أول مصعد أمان للناس ركب سنة 1857 في محل في نيويورك."}, {"name": "b5", "line": "واليوم نفس الفكرة شغالة، بس بحبال أكثر وجهاز يقيس السرعة."}, {"name": "b6", "line": "وكل مصعد نستخدمه اليوم فيه نفس الفرامل هذي."}, {"name": "b7", "line": "وش تتوقع، الفرامل هذي تنقفل كيف بدون كهرباء؟"}]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Assemble this beat with the card
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core >/dev/null
+          pip install -q pillow
+          B="${{ matrix.beat.name }}"
+          mkdir -p all
+          i=0
+          for f in $(ls frames/frames-*/"$B"/f_*.png 2>/dev/null | sort); do
+            cp "$f" "all/$(printf 'f_%05d.png' $i)"; i=$((i+1))
+          done
+          echo "frames for $B: $i"
+          python3 tools/card_overlay.py --line "${{ matrix.beat.line }}" \
+            --out card.png --size 1080x1920
+          ffmpeg -y -v error -framerate 24 -i all/f_%05d.png -i card.png \
+            -filter_complex "[0:v][1:v]overlay=0:0:format=auto,format=yuv420p" \
+            -c:v libx264 -crf 18 -preset medium "$B.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beat-${{ matrix.beat.name }}
+          path: ${{ matrix.beat.name }}.mp4
+          retention-days: 7
+          if-no-files-found: error
+
+  final:
+    needs: beats
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: beat-*
+          path: beats
+      - name: Concatenate
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          : > list.txt
+          for f in $(ls beats/beat-*/*.mp4 | sort); do echo "file '$PWD/$f'" >> list.txt; done
+          ffmpeg -y -v error -f concat -safe 0 -i list.txt -c copy short.mp4
+          ffprobe -v error -show_entries format=duration,size -of csv=p=0 short.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: st19-1080
+          path: short.mp4
+          retention-days: 14
+          if-no-files-found: error
