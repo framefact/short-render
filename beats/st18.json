@@ -61,7 +61,7 @@
    "object": "phone",
    "frames": 134,
    "args": "--haze 0 --arc0 -8 --arc1 14",
-   "line": "أول مكالمة سنة ١٩٧٣ على النموذج التجريبي",
+   "line": "أول مكالمة سنة ١٩٧٣ على النموذج",
    "seg": "07",
    "wav": "assets/voice/st18/st18_seg_07.wav"
   },
