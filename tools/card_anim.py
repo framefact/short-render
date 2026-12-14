@@ -32,6 +32,58 @@ def pick_font(fonts_dir, size):
     raise SystemExit("no Arabic font found in " + fonts_dir)
 
 
+def onsets_from_wav(path, n_words, frame=0.01, thr_ratio=0.09, min_seg=0.09):
+    """Word onsets from the voice take: speech regions, then merge the smallest
+    gaps until the count matches the number of words in the line."""
+    import array, wave
+    w = wave.open(path, "rb")
+    sr, ch, sw = w.getframerate(), w.getnchannels(), w.getsampwidth()
+    raw = w.readframes(w.getnframes())
+    w.close()
+    if sw != 2:
+        return []
+    a = array.array("h")
+    a.frombytes(raw)
+    if ch > 1:
+        a = array.array("h", a[::ch])
+    step = max(1, int(sr * frame))
+    rms = []
+    for k in range(0, len(a) - step, step):
+        chunk = a[k:k + step]
+        rms.append(math.sqrt(sum(v * v for v in chunk) / len(chunk)))
+    if not rms:
+        return []
+    thr = max(rms) * thr_ratio
+    segs, on = [], None
+    for k, v in enumerate(rms):
+        if v > thr and on is None:
+            on = k
+        elif v <= thr and on is not None:
+            if (k - on) * frame >= min_seg:
+                segs.append([on * frame, k * frame])
+            on = None
+    if on is not None:
+        segs.append([on * frame, len(rms) * frame])
+    if not segs:
+        return []
+    while len(segs) > n_words:
+        gaps = sorted((segs[i + 1][0] - segs[i][1], i) for i in range(len(segs) - 1))
+        i = gaps[0][1]
+        segs[i][1] = segs[i + 1][1]
+        del segs[i + 1]
+    # a fast line can have fewer speech regions than words: split the longest
+    # regions in half until every word has a region, so onsets stay anchored to
+    # the parts of the take where he is actually talking
+    while len(segs) < n_words:
+        j = max(range(len(segs)), key=lambda i: segs[i][1] - segs[i][0])
+        a, b = segs[j]
+        if b - a < 0.08:
+            return []
+        m = (a + b) / 2
+        segs[j:j + 1] = [[a, m], [m, b]]
+    return [s[0] for s in segs]
+
+
 def ease_out(t):
     t = max(0.0, min(1.0, t))
     return 1 - (1 - t) ** 3
@@ -57,6 +109,7 @@ def main():
     ap.add_argument("--size", default="1080x1920")
     ap.add_argument("--fonts", default="assets/fonts")
     ap.add_argument("--band-y-out", default="", help="write the band y offset here")
+    ap.add_argument("--wav", default="", help="voice take: word timings come from it")
     a = ap.parse_args()
 
     W, H = [int(v) for v in a.size.split("x")]
@@ -100,15 +153,22 @@ def main():
         xs.append((x - wd, w, wd))
         x -= wd + gap
 
-    # word timing: proportional to length, inside the spoken part of the beat
-    lead = 0.16
-    span = max(0.4, dur * 0.66 - lead)
-    weights = [max(2, len(w)) for w, _ in parts]
-    tot_w = sum(weights)
-    lands, acc = [], 0.0
-    for wt in weights:
-        lands.append(lead + span * (acc / tot_w))
-        acc += wt
+    # word timing: from the voice take when we have it, so each word lands when
+    # it is actually spoken; otherwise spread by word length inside the beat
+    lands = onsets_from_wav(a.wav, len(words)) if a.wav else []
+    if lands:
+        lands = [max(0.10, t) for t in lands]
+        print("[card_anim] word onsets from voice: "
+              + str([round(t, 2) for t in lands]), flush=True)
+    else:
+        lead = 0.16
+        span = max(0.4, dur * 0.66 - lead)
+        weights = [max(2, len(w)) for w, _ in parts]
+        tot_w = sum(weights)
+        lands, acc = [], 0.0
+        for wt in weights:
+            lands.append(lead + span * (acc / tot_w))
+            acc += wt
 
     os.makedirs(a.out, exist_ok=True)
     skew = int(W * 0.008)

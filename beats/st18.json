@@ -1,13 +1,78 @@
 {
-  "slug": "st18",
-  "fps": 24,
-  "beats": [
-    {"name": "b1", "object": "phone",   "frames": 184, "args": "--haze 1", "line": "أول جوال في الدنيا كان وزنه كيلو"},
-    {"name": "b2", "object": "charger", "frames": 126, "args": "--haze 0", "line": "وبطاريته تاخذ عشر ساعات شحن"},
-    {"name": "b3", "object": "coins",   "frames": 133, "args": "--haze 0", "line": "وسعره كان حوالي أربعة آلاف دولار"},
-    {"name": "b4", "object": "coins",   "frames": 104, "args": "--haze 0 --arc0 8 --arc1 -14", "line": "وبفلوس اليوم تساوي ١٢٨٠٠ دولار"},
-    {"name": "b5", "object": "screen",  "frames": 111, "args": "--haze 0", "line": "وشاشته LED وتحفظ ٣٠ رقم بس"},
-    {"name": "b6", "object": "phone",   "frames": 134, "args": "--haze 0 --arc0 8 --arc1 -14 --look 1", "line": "وطوله ٢٥ سنتي مثل طوبة في يدك"},
-    {"name": "b7", "object": "cta",     "frames": 162, "args": "--haze 1", "line": "مين يدفع ١٢٨٠٠ في جوال يقعد نص ساعة؟"}
-  ]
+ "slug": "st18",
+ "fps": 24,
+ "beats": [
+  {
+   "name": "b1",
+   "object": "phone",
+   "frames": 64,
+   "args": "--haze 1",
+   "line": "أول جوال في الدنيا كان وزنه كيلو",
+   "seg": "01",
+   "wav": "assets/voice/st18/st18_seg_01.wav"
+  },
+  {
+   "name": "b2",
+   "object": "charger",
+   "frames": 118,
+   "args": "--haze 0",
+   "line": "وبطاريته تاخذ عشر ساعات شحن",
+   "seg": "02",
+   "wav": "assets/voice/st18/st18_seg_02.wav"
+  },
+  {
+   "name": "b3",
+   "object": "coins",
+   "frames": 126,
+   "args": "--haze 0",
+   "line": "نزل سنة ١٩٨٣ بـ ٤ آلاف دولار",
+   "seg": "03",
+   "wav": "assets/voice/st18/st18_seg_03.wav"
+  },
+  {
+   "name": "b4",
+   "object": "coins",
+   "frames": 134,
+   "args": "--haze 0 --arc0 8 --arc1 -14",
+   "line": "وبفلوس اليوم تساوي ١٢٨٠٠ دولار",
+   "seg": "04",
+   "wav": "assets/voice/st18/st18_seg_04.wav"
+  },
+  {
+   "name": "b5",
+   "object": "screen",
+   "frames": 103,
+   "args": "--haze 0",
+   "line": "وشاشته LED وتحفظ ٣٠ رقم بس",
+   "seg": "05",
+   "wav": "assets/voice/st18/st18_seg_05.wav"
+  },
+  {
+   "name": "b6",
+   "object": "phone",
+   "frames": 109,
+   "args": "--haze 0 --arc0 8 --arc1 -14 --look 1",
+   "line": "وطوله ٢٥ سنتي مثل طوبة في يدك",
+   "seg": "06",
+   "wav": "assets/voice/st18/st18_seg_06.wav"
+  },
+  {
+   "name": "b7",
+   "object": "phone",
+   "frames": 134,
+   "args": "--haze 0 --arc0 -8 --arc1 14",
+   "line": "أول مكالمة سنة ١٩٧٣ على النموذج التجريبي",
+   "seg": "07",
+   "wav": "assets/voice/st18/st18_seg_07.wav"
+  },
+  {
+   "name": "b8",
+   "object": "cta",
+   "frames": 162,
+   "args": "--haze 1",
+   "line": "مين يدفع ١٢٨٠٠ في جوال يقعد نص ساعة؟",
+   "seg": "08",
+   "wav": "assets/voice/st18/st18_seg_08.wav"
+  }
+ ]
 }
