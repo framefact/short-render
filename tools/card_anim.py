@@ -32,7 +32,7 @@ def pick_font(fonts_dir, size):
     raise SystemExit("no Arabic font found in " + fonts_dir)
 
 
-def onsets_from_wav(path, n_words, frame=0.01, thr_ratio=0.09, min_seg=0.09):
+def onsets_from_wav(path, n_words, frame=0.01, thr_ratio=0.06, min_seg=0.04):
     """Word onsets from the voice take: speech regions, then merge the smallest
     gaps until the count matches the number of words in the line."""
     import array, wave
